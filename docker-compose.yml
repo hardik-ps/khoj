@@ -1,0 +1,34 @@
+services:
+  db:
+    build: ./db
+    environment:
+      POSTGRES_USER: khoj
+      POSTGRES_PASSWORD: khoj
+      POSTGRES_DB: khoj
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      # Runs only on first start of an empty volume. Reset with: docker compose down -v
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U khoj -d khoj"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://khoj:khoj@db:5432/khoj
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:

@@ -2,7 +2,7 @@
 
 **Discover the stories around you.** An India-first, mobile-first location intelligence and discovery app that explains why the places around you are interesting: history, geography, culture, people, and what is nearby, with sources for every claim.
 
-Status: **planning complete for review; implementation starts at milestone M0.**
+Status: planning docs done; **M0 (foundations) in place**. Next: M1 geodata load.
 
 ## Documents
 
@@ -33,3 +33,16 @@ docs/      Architecture and specs
 - Honest about uncertainty: evidence classes, regional-context labelling, "not enough sources" answers.
 - Privacy by default: no location trails stored, opt-in journey tracking, no secrets in the client.
 - No fake data: missing credentials produce an explicit error, not placeholder content.
+
+## Quick start (local, no paid services)
+
+```bash
+cp .env.example .env
+docker compose up -d db        # PostGIS + pgvector, schema auto-loaded on first start
+cd backend && python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+uvicorn app.main:app --reload  # http://localhost:8000/health and /health/ready
+pytest -q && ruff check .
+```
+
+`/health/ready` reports database status and which providers (LLM, embeddings, tiles) have credentials. Features that need a missing provider return `503 provider_not_configured`.

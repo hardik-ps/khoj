@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+
+  schema:
+    # Loads db/schema.sql into a real PostGIS + pgvector database.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build DB image
+        run: docker build -t khoj-db ./db
+      - name: Apply schema
+        run: |
+          docker run -d --name pg -e POSTGRES_PASSWORD=pw -e POSTGRES_USER=khoj -e POSTGRES_DB=khoj khoj-db
+          for i in $(seq 1 30); do docker exec pg pg_isready -U khoj -d khoj && break; sleep 2; done
+          docker exec -i pg psql -U khoj -d khoj -v ON_ERROR_STOP=1 < db/schema.sql
