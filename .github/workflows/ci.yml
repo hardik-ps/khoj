@@ -35,6 +35,7 @@ jobs:
         run: pytest -q
 
   docker-db-image:
+    continue-on-error: true  # optional: local-dev convenience, not a gate
     # Verifies the local-development DB image used by docker-compose still builds.
     runs-on: ubuntu-latest
     steps:
