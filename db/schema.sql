@@ -51,6 +51,7 @@ CREATE TABLE place (
   lgd_code      TEXT,                            -- Local Government Directory code if available
   population    INTEGER,
   confidence    REAL NOT NULL DEFAULT 1.0,       -- data confidence, 0..1
+  attrs         JSONB NOT NULL DEFAULT '{}',     -- provenance: dataset, vintage, source_id, aliases
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (osm_type, osm_id)

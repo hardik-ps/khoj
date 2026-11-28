@@ -18,3 +18,5 @@ These need an owner's answer (PRD §20 step 2). Each has a recommended default s
 | 12 | Analytics | Privacy-preserving event analytics (e.g. PostHog self-hosted) without coordinates | Needed for PRD §19 metrics |
 | 13 | Embedding model | Multilingual model (BGE-M3 class); benchmark on Hindi retrieval during M6 | Vector dimension in schema (currently 1024) |
 | 14 | Backend language | Python/FastAPI as recommended; change only if the team is TypeScript-only | Hiring and maintainability |
+| 15 | District boundary vintage | Census 2011 boundaries (DataMeet) for now; replace with a current dataset (post-2011 districts such as new UP districts) before beta, after checking its licence | Districts created since 2011 are not represented, so some locations resolve to an older, larger district |
+| 16 | OSM data access for M1b | Run the OSM import on a machine or GitHub Actions runner with open internet; the development sandbox can only reach GitHub | Geofabrik/Overpass are not reachable from the sandbox |

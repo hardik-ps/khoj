@@ -2,7 +2,7 @@
 
 **Discover the stories around you.** An India-first, mobile-first location intelligence and discovery app that explains why the places around you are interesting: history, geography, culture, people, and what is nearby, with sources for every claim.
 
-Status: planning docs done; **M0 (foundations) in place**. Next: M1 geodata load.
+Status: planning docs done; **M0 (foundations) in place**. M1a (state/district boundaries) done; next M1b (OSM towns, villages, POIs).
 
 ## Documents
 
@@ -46,3 +46,16 @@ pytest -q && ruff check .
 ```
 
 `/health/ready` reports database status and which providers (LLM, embeddings, tiles) have credentials. Features that need a missing provider return `503 provider_not_configured`.
+
+### Load boundaries (M1a)
+
+```bash
+export DATABASE_URL=postgresql://khoj:khoj@localhost:5432/khoj
+python -m app.ingestion.admin_boundaries   # 1 country, 36 states, 641 districts; safe to re-run
+```
+
+Integration tests need a PostGIS database with the schema loaded:
+`KHOJ_TEST_DATABASE_URL=postgresql://khoj:khoj@localhost:5432/khoj pytest -q`
+
+## Data attribution
+State and district boundaries: DataMeet India community ([github.com/datameet/maps](https://github.com/datameet/maps)), CC BY 4.0 (states) and CC BY 2.5 India (districts, derived from the Census 2011 atlas). **District boundaries are 2011 vintage**: districts created after 2011 are missing and a few renames are mapped by alias (e.g. Allahabad → Prayagraj). Replacing this with a current district dataset is tracked in `docs/open-decisions.md`.
